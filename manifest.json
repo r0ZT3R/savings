@@ -1,0 +1,9 @@
+{
+  "name": "Финансовый помощник",
+  "short_name": "Финансы",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#3b6df6",
+  "icons": []
+}

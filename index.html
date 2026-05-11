@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Финансовый помощник</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Личный бюджет</p>
+        <h1>Финансовый помощник</h1>
+      </div>
+      <button id="themeToggle" class="icon-btn">◐</button>
+    </header>
+
+    <section class="summary">
+      <div class="card main-card">
+        <span>Баланс</span>
+        <strong id="balance">0 ₽</strong>
+        <small>Доходы − расходы</small>
+      </div>
+      <div class="card">
+        <span>Доходы</span>
+        <strong id="incomeTotal">0 ₽</strong>
+        <small id="avgIncome">0 ₽/день</small>
+      </div>
+      <div class="card">
+        <span>Расходы</span>
+        <strong id="expenseTotal">0 ₽</strong>
+        <small id="avgExpense">0 ₽/день</small>
+      </div>
+      <div class="card">
+        <span>Можно экономить в день</span>
+        <strong id="dailySave">0 ₽</strong>
+        <small>Средняя экономия</small>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>Месячная цель</h2>
+        <span id="monthStatus">Не задана</span>
+      </div>
+      <div class="grid">
+        <label>Цель накопления в месяц, ₽
+          <input id="monthlyGoal" type="number" placeholder="15000" />
+        </label>
+        <label>Планируемый доход в месяц, ₽
+          <input id="plannedIncome" type="number" placeholder="50000" />
+        </label>
+        <button id="saveMonthPlan" class="primary">Сохранить план</button>
+      </div>
+      <div class="mini-grid">
+        <div class="mini">
+          <span>Можно потратить сегодня</span>
+          <strong id="todayLimit">0 ₽</strong>
+        </div>
+        <div class="mini">
+          <span>Остаток бюджета на месяц</span>
+          <strong id="monthBudgetLeft">0 ₽</strong>
+        </div>
+        <div class="mini">
+          <span>Нужно отложить до конца месяца</span>
+          <strong id="needSaveLeft">0 ₽</strong>
+        </div>
+      </div>
+      <p id="monthAdvice" class="advice">Задай месячную цель и доход, чтобы увидеть норму на день.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>Цель накоплений</h2>
+        <span id="goalStatus">Не задана</span>
+      </div>
+      <div class="grid">
+        <label>Название цели
+          <input id="goalName" placeholder="Например: MacBook" />
+        </label>
+        <label>Сумма цели, ₽
+          <input id="goalAmount" type="number" placeholder="100000" />
+        </label>
+        <label>Уже накоплено, ₽
+          <input id="goalSaved" type="number" placeholder="0" />
+        </label>
+        <button id="saveGoal" class="primary">Сохранить цель</button>
+      </div>
+      <div class="progress"><div id="goalProgress"></div></div>
+      <p id="goalText" class="muted">Задай цель, и приложение рассчитает срок накопления.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>Расход по фото чека</h2>
+        <span>Фото → операция</span>
+      </div>
+      <div class="file-row">
+        <input id="receiptFile" type="file" accept="image/*" capture="environment" />
+        <button id="scanReceiptBtn" class="primary">Распознать чек</button>
+      </div>
+      <p class="muted">После распознавания проверь сумму, дату и магазин. Потом нажми “Добавить расход”.</p>
+      <div id="receiptStatus" class="notice hidden"></div>
+      <div id="receiptResult" class="hidden">
+        <div class="grid">
+          <label>Описание
+            <input id="receiptNote" placeholder="Пятёрочка" />
+          </label>
+          <label>Сумма, ₽
+            <input id="receiptAmount" type="number" placeholder="735" />
+          </label>
+          <label>Категория
+            <select id="receiptCategory"></select>
+          </label>
+          <label>Дата
+            <input id="receiptDate" type="date" />
+          </label>
+          <button id="addReceiptExpense" class="primary wide">Добавить расход из чека</button>
+        </div>
+        <details>
+          <summary>Распознанный текст</summary>
+          <pre id="receiptText"></pre>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>Импорт истории операций</h2>
+        <span>CSV / Excel</span>
+      </div>
+      <div class="file-row">
+        <input id="historyFile" type="file" accept=".csv,.xlsx,.xls" />
+        <button id="importHistoryBtn" class="primary">Импортировать историю</button>
+      </div>
+      <details>
+        <summary>Какие колонки подходят?</summary>
+        <p class="muted">
+          Подойдут колонки: дата/date, описание/description/merchant, сумма/amount,
+          тип/type, категория/category. Также поддерживаются отдельные колонки
+          “Приход/Зачисление” и “Расход/Списание”. Если сумма отрицательная — это расход,
+          если положительная — доход.
+        </p>
+      </details>
+      <div id="importPreview" class="notice hidden"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>Добавить операцию</h2>
+        <span>Вручную</span>
+      </div>
+      <div class="grid">
+        <label>Тип
+          <select id="type">
+            <option value="expense">Расход</option>
+            <option value="income">Доход</option>
+          </select>
+        </label>
+        <label>Сумма, ₽
+          <input id="amount" type="number" placeholder="500" />
+        </label>
+        <label>Категория
+          <select id="category"></select>
+        </label>
+        <label>Дата
+          <input id="date" type="date" />
+        </label>
+        <label class="wide">Комментарий
+          <input id="note" placeholder="Пятёрочка, зарплата, перевод..." />
+        </label>
+        <button id="addBtn" class="primary wide">Добавить</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>ИИ-категоризация</h2>
+        <span id="aiStats">0 правил обучения</span>
+      </div>
+      <p class="muted">Если исправить категорию у операции, приложение запомнит это для похожих операций.</p>
+      <div class="actions">
+        <button id="exportLearning" class="secondary">Экспорт обучения</button>
+        <button id="clearLearning" class="danger">Очистить обучение</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>Аналитика</h2>
+        <span id="topCategory">Нет данных</span>
+      </div>
+      <div id="categoryStats"></div>
+      <p id="advice" class="advice">Добавь операции или импортируй историю операций.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">
+        <h2>История операций</h2>
+        <button id="exportCsv" class="secondary">Экспорт CSV</button>
+      </div>
+      <div class="filters">
+        <input id="search" placeholder="Поиск" />
+        <select id="filterType">
+          <option value="all">Все</option>
+          <option value="expense">Расходы</option>
+          <option value="income">Доходы</option>
+        </select>
+        <select id="filterCategory">
+          <option value="all">Все категории</option>
+        </select>
+        <button id="clearAll" class="danger">Очистить</button>
+      </div>
+      <div id="transactions" class="transactions"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
